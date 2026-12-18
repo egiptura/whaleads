@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthCard } from '@/components/AuthCard'
@@ -40,7 +41,8 @@ export default function Setup() {
         ...(f.default_country ? { default_country: f.default_country } : {}),
         admin: { name: f.name, email: f.email, password: f.password },
       }
-      signedIn(await api<Me>('/api/setup', { method: 'POST', body }))
+      const me = await api<Me>('/api/setup', { method: 'POST', body })
+      flushSync(() => signedIn(me))
       navigate('/settings/whatsapp', { replace: true }) // a fresh workspace has no number yet: go straight to connecting one
     } catch (err) {
       const msg = (err as Error).message

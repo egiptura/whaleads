@@ -23,7 +23,7 @@ function Shell({ me }: { me: Me }) {
       <Sidebar me={me} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-h-[48px] items-center border-b bg-surface px-4 md:hidden">
-          <span className="truncate text-base font-bold">{me.business_name}</span>
+          <img src="/icon-192.png" alt="" className="mr-2 h-8 w-8 rounded-lg" /><span className="truncate text-base font-bold">Egiptura Connect</span>
         </header>
         <ConnectBanner />
         <InstallAppHint />

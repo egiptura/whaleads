@@ -6,6 +6,8 @@ import { fillQuickReply } from '@/lib/quickReplies'
 import type { TemplateJob } from '@/lib/templates'
 import { TemplateSheet } from './TemplateSheet'
 
+import { VoiceRecorder } from './VoiceRecorder'
+
 interface QR { id: number; shortcut: string; body: string }
 const ACCEPT = 'image/jpeg,image/png,video/mp4,video/3gpp,audio/aac,audio/mp4,audio/mpeg,audio/amr,audio/ogg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain'
 
@@ -75,19 +77,19 @@ export function Composer({ contactId, contactName, windowOpen, onSubmit, onSendT
       {file && (
         <p className="mb-2 flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm"><Paperclip aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{file.name}</span><button type="button" className="font-semibold text-accent" onClick={() => setFile(null)}>Remove</button></p>
       )}
-      <div className="flex items-end gap-1">
+      <div className="eg-composer flex flex-wrap items-end gap-1">
         <input ref={fileRef} type="file" hidden accept={ACCEPT} aria-label="Attach file" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = '' }} />
         <Button variant="ghost" aria-label="Attach file" className="w-11 shrink-0 px-0" onClick={() => fileRef.current?.click()}><Paperclip aria-hidden className="h-5 w-5" /></Button>
         <Button variant="ghost" aria-label="Template" className="w-11 shrink-0 px-0" onClick={() => setSheet(true)}><FileText aria-hidden className="h-5 w-5" /></Button>
         <Button variant="ghost" aria-label="Quick replies" aria-pressed={pickerOpen} className="w-11 shrink-0 px-0" onClick={() => setPickerOpen((v) => !v)}><Zap aria-hidden className="h-5 w-5" /></Button>
         <textarea
           aria-label="Message" rows={Math.min(5, Math.max(1, text.split('\n').length, Math.ceil(text.length / 26)))} value={text} maxLength={4096}
-          placeholder={file ? 'Add a caption' : 'Message, or / for replies'}
+          placeholder={file ? 'Add a caption' : 'Type a message…'}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send() } }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229 && !e.repeat) { e.preventDefault(); send() } }}
           className="max-h-32 min-h-[44px] min-w-0 flex-1 resize-none rounded-md border bg-background px-3 py-2 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         />
-        <Button aria-label="Send" className="w-11 shrink-0 px-0" disabled={!text.trim() && !file} onClick={() => send()}><Send aria-hidden className="h-5 w-5" /></Button>
+        {!text.trim() && !file ? <VoiceRecorder key={contactId} onSend={(audio) => onSubmit({ text: '', file: audio })} /> : (<Button aria-label="Send" className="w-11 shrink-0 px-0" disabled={!text.trim() && !file} onClick={() => send()}><Send aria-hidden className="h-5 w-5" /></Button>)}
       </div>
     </div>
   )
