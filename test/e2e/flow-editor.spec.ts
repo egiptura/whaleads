@@ -231,8 +231,9 @@ test('canvas: palette steps land clear of existing nodes, nodes drag, ports conn
   const to = await center(page, '[data-port-in]')
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x - 20, to.y, { steps: 10 }); await page.mouse.move(to.x, to.y, { steps: 6 }); await page.mouse.up()
   await expect(page.locator('[data-testid="flow-canvas"] path[data-conn]')).toHaveCount(1)
+  // The UI connection appears immediately; the debounced server save can still be pending.
+  await expect.poll(async () => (await graphOf()).connections.length, { timeout: 10_000 }).toBe(1)
   await saved()
-  expect((await graphOf()).connections).toHaveLength(1)
 
   // 4. Pan by dragging the background; the nodes move on screen.
   const pre = await page.locator('[data-node-id][data-node-type="message"]').boundingBox()

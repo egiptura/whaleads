@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { createServer, type IncomingHttpHeaders } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { webcrypto } from 'node:crypto'
@@ -27,15 +28,18 @@ test('notifications: service worker registered, card subscribes, /api/push/test 
     expect(scope).toMatch(/\/$/)
     expect(await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration('/'))?.active)).toBe(true)
 
-    // The card offers to turn notifications on (permission is granted, nothing subscribed yet).
+    // Headless hosts can omit Web Push or deny permission; check the actual UI state, not an assumed capability.
     const card = page.getByTestId('notifications-card')
-    await expect(card.getByRole('button', { name: 'Turn on notifications' })).toBeVisible()
-
-    // Real subscribe through the card. Headless Chromium has no push service on some hosts, so a failure shows an inline
-    // error rather than hanging; either way the server path below is exercised with a stub device.
-    await card.getByRole('button', { name: 'Turn on notifications' }).click()
-    await expect(card.getByText('On for this device').or(card.getByRole('alert'))).toBeVisible({ timeout: 20_000 })
-    console.log('real browser subscribe ->', (await card.innerText()).replace(/\n+/g, ' | '))
+    const turnOn = card.getByRole('button', { name: 'Turn on notifications' })
+    const unsupported = card.getByText('This browser cannot receive notifications.')
+    const denied = card.getByText('Notifications are blocked for this site.')
+    await expect(turnOn.or(unsupported).or(denied)).toBeVisible()
+    if (await turnOn.isVisible()) {
+      await turnOn.click()
+      await expect(card.getByText('On for this device').or(card.getByRole('alert'))).toBeVisible({ timeout: 20_000 })
+    } else {
+      console.log('Real browser push unavailable in this runner; exercising server delivery with the local stub.')
+    }
 
     // Register a stub device (browser-shaped keys) the same way the SPA does, then send a test to it.
     const pair = (await webcrypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair
@@ -81,16 +85,25 @@ test('logout releases this device; signing in claims it for the signed-in person
   await ctx.grantPermissions(['notifications'])
   await ctx.addInitScript(({ endpoint, keys }) => {
     const sub = { endpoint, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => true }
-    PushManager.prototype.getSubscription = async () => sub as unknown as PushSubscription
+    // Model an existing subscription even on headless browsers without a real push service.
+    if (!('PushManager' in window)) Object.defineProperty(window, 'PushManager', { value: class {} })
+    if (!('pushManager' in ServiceWorkerRegistration.prototype)) {
+      Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => ({ getSubscription: async () => sub }) })
+    } else {
+      PushManager.prototype.getSubscription = async () => sub as unknown as PushSubscription
+    }
+    Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' })
   }, { endpoint, keys })
-  const mine = async () => {
-    const csrf = (await (await page.request.get('/api/auth/me')).json()).csrf as string
-    const r = await page.request.post('/api/push/test', { headers: { 'X-CSRF-Token': csrf, Origin: new URL(baseURL!).origin }, data: {} })
-    return (await r.json()).devices as number
+  // Query only the disposable local database, rather than sending repeated tests and hitting the 5/min rate limit.
+  const mine = () => {
+    const result = JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', '.e2e-state', '--json', '--command',
+      "SELECT COUNT(*) AS n FROM push_subscriptions WHERE endpoint='http://127.0.0.1:9/push/logout-device'"], { encoding: 'utf8' }))
+    return result[0].results[0].n as number
   }
   try {
     const p2 = await ctx.newPage()
     await p2.goto('/login')
+    await p2.evaluate(async () => { await navigator.serviceWorker.ready })
     await p2.getByLabel('Email').fill('admin@example.com')
     await p2.getByLabel('Password').fill('correct horse battery')
     await p2.getByRole('button', { name: 'Log in' }).click()
