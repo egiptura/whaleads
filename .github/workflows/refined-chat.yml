@@ -1,0 +1,25 @@
+name: Refined chat validation
+on:
+  push:
+    branches: [validation/refined-chat]
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm audit --audit-level=low
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: mv test/e2e/setup-login.spec.ts test/e2e/00-setup-login.spec.ts
+      - run: npm run test:e2e -- --project=app test/e2e/inbox-send-media.spec.ts
+      - run: npm run test:e2e -- --project=app test/e2e/inbox.spec.ts
+      - run: npm run test:e2e -- --project=app test/e2e/templates.spec.ts
