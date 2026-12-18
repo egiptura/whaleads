@@ -1,0 +1,24 @@
+name: Browser stability validation
+on:
+  push:
+    branches: [validation/browser-stability]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: [flow-editor, push]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: mv test/e2e/setup-login.spec.ts test/e2e/00-setup-login.spec.ts
+      - run: npm run test:e2e -- --project=app test/e2e/${{ matrix.spec }}.spec.ts
