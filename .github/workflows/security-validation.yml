@@ -20,4 +20,8 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --project=app test/e2e/inbox.spec.ts test/e2e/inbox-send-media.spec.ts
+      # The existing onboarding suite shares local D1; setup must execute before staff tests.
+      - run: mv test/e2e/setup-login.spec.ts test/e2e/00-setup-login.spec.ts
+      # Each invocation gets a fresh throwaway D1, so the empty-inbox test runs before media seeding.
+      - run: npm run test:e2e -- --project=app test/e2e/inbox.spec.ts
+      - run: npm run test:e2e -- --project=app test/e2e/inbox-send-media.spec.ts
