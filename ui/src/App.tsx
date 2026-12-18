@@ -15,6 +15,7 @@ import NewLead from '@/pages/NewLead'
 import Contacts from '@/pages/Contacts'
 import SettingsHome from '@/pages/settings/Home'
 import Profile from '@/pages/settings/Profile'
+import ChatWallpaper from '@/pages/settings/ChatWallpaper'
 import Business from '@/pages/settings/Business'
 import Team from '@/pages/settings/Team'
 import Pipeline from '@/pages/settings/Pipeline'
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<SettingsHome />} />
         <Route path="settings/profile" element={<Profile />} />
+        <Route path="settings/chat-wallpaper" element={<ChatWallpaper />} />
         <Route path="settings/quick-replies" element={<QuickReplies />} />{/* all staff */}
         <Route path="settings/templates" element={<Templates />} />{/* all staff list/sync; create is admin */}
         {state.me.staff.role === 'admin' && (

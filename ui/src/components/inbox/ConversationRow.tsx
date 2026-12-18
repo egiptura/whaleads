@@ -7,9 +7,9 @@ export function ConversationRow({ c }: { c: ConvRow }) {
   return (
     <NavLink
       to={`/inbox/${c.contact_id}`}
-      className={({ isActive }) => cn('flex min-h-[64px] items-center gap-3 border-b px-4 py-3', isActive ? 'bg-muted' : 'hover:bg-muted/60')}
+      className={({ isActive }) => cn('flex min-h-[60px] items-center gap-2 border-b px-3 py-2', isActive ? 'bg-muted' : 'hover:bg-muted/60')}
     >
-      <span aria-hidden className="eg-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">
+      <span aria-hidden className="eg-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">
         {displayName(c).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 1).toUpperCase() || '#'}
       </span>
       <span className="min-w-0 flex-1">

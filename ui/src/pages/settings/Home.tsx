@@ -1,4 +1,4 @@
-import { BarChart3, Megaphone, Workflow, Building2, Bot, Database, FileText, ChevronRight, ClipboardList, KanbanSquare, MessageCircle, Zap, UserCircle, Users } from 'lucide-react'
+import { BarChart3, Megaphone, Workflow, Building2, Bot, Database, FileText, ChevronRight, ClipboardList, KanbanSquare, MessageCircle, Zap, UserCircle, Users, Image } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { useAuth } from '@/lib/auth'
@@ -16,6 +16,7 @@ const SECTIONS = [
   { to: '/settings/ai', label: 'AI', body: 'Optional Anthropic key', icon: Bot, admin: true },
   { to: '/settings/quick-replies', label: 'Quick replies', body: 'Saved answers for the composer', icon: Zap, admin: false },
   { to: '/settings/templates', label: 'Templates', body: 'Approved messages for outside the 24 hour window', icon: FileText, admin: false },
+  { to: '/settings/chat-wallpaper', label: 'Chat Wallpaper', body: 'Choose a background for this device', icon: Image, admin: false },
   { to: '/settings/profile', label: 'My profile', body: 'Name, password, theme', icon: UserCircle, admin: false },
 ]
 

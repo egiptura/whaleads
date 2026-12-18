@@ -85,9 +85,9 @@ export function Composer({ contactId, contactName, windowOpen, onSubmit, onSendT
       )}
       <div className="eg-composer flex flex-wrap items-end gap-1">
         <input ref={fileRef} type="file" hidden accept={ACCEPT} aria-label="Attach file" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = '' }} />
-        <Button variant="ghost" aria-label="Attach file" className="w-11 shrink-0 px-0" onClick={() => fileRef.current?.click()}><Paperclip aria-hidden className="h-5 w-5" /></Button>
-        <Button variant="ghost" aria-label="Template" className="w-11 shrink-0 px-0" onClick={() => setSheet(true)}><FileText aria-hidden className="h-5 w-5" /></Button>
-        <Button variant="ghost" aria-label="Quick replies" aria-pressed={pickerOpen} className="w-11 shrink-0 px-0" onClick={() => setPickerOpen((v) => !v)}><Zap aria-hidden className="h-5 w-5" /></Button>
+        <Button variant="ghost" aria-label="Attach file" title="Attach file" className="w-11 shrink-0 px-0" onClick={() => fileRef.current?.click()}><Paperclip aria-hidden className="h-5 w-5" /></Button>
+        <Button variant="ghost" aria-label="Template" title="WhatsApp approved templates" className="w-11 shrink-0 px-0" onClick={() => setSheet(true)}><FileText aria-hidden className="h-5 w-5" /></Button>
+        <Button variant="ghost" aria-label="Quick replies" title="Quick replies" aria-pressed={pickerOpen} className="w-11 shrink-0 px-0" onClick={() => setPickerOpen((v) => !v)}><Zap aria-hidden className="h-5 w-5" /></Button>
         <textarea
           aria-label="Message" rows={Math.min(5, Math.max(1, text.split('\n').length, Math.ceil(text.length / 26)))} value={text} maxLength={4096}
           placeholder={file ? 'Add a caption' : 'Type a message…'}
