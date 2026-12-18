@@ -86,8 +86,18 @@ test('inbound image renders from /api/media; text and image can be sent; quick r
   await signIn(page)
   await connectWhaBuzz()
 
+  await postHook(page, imageBody('wamid.E2E_S4B_1', '15550007777', 'Asha Example'))
+  await page.goto('/inbox')
+  await page.getByRole('link', { name: /Asha Example/ }).click()
+  const quickReplies = page.getByRole('button', { name: 'Quick replies', exact: true })
+  await quickReplies.click()
+  await expect(page.getByRole('list', { name: 'Quick replies' }).getByRole('status')).toContainText('No quick replies yet')
+  await quickReplies.click()
+  await expect(page.getByRole('link', { name: 'Add a quick reply' })).toHaveCount(0)
+  await quickReplies.click()
+  await page.getByRole('link', { name: 'Add a quick reply' }).click()
+
   // quick reply, created through the settings page
-  await page.goto('/settings/quick-replies')
   await expect(page.getByText('No quick replies yet')).toBeVisible()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByLabel('Shortcut').fill('hello')
@@ -96,7 +106,6 @@ test('inbound image renders from /api/media; text and image can be sent; quick r
   await expect(page.getByText('/hello')).toBeVisible()
   expect(await noOverflow(page)).toBe(true)
 
-  await postHook(page, imageBody('wamid.E2E_S4B_1', '15550007777', 'Asha Example'))
   await page.goto('/inbox')
   await page.getByRole('link', { name: /Asha Example/ }).click()
   const img = page.getByRole('img', { name: 'My form check' })
@@ -112,6 +121,9 @@ test('inbound image renders from /api/media; text and image can be sent; quick r
 
   // quick reply via the picker, then send
   const box = page.getByLabel('Message', { exact: true })
+  await quickReplies.click()
+  await expect(page.getByRole('button', { name: /\/hello/ })).toBeVisible()
+  await quickReplies.click()
   await box.fill('/he')
   await page.getByRole('button', { name: /\/hello/ }).click()
   await expect(box).toHaveValue('Hi Asha, thanks for the photo.')

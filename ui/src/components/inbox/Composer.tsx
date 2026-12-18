@@ -1,5 +1,6 @@
 import { FileText, Lock, Paperclip, Send, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { fillQuickReply } from '@/lib/quickReplies'
@@ -49,7 +50,7 @@ export function Composer({ contactId, contactName, windowOpen, onSubmit, onSendT
     if (m) return qrs.filter((r) => r.shortcut.toLowerCase().startsWith(m[1]!.toLowerCase()))
     return pickerOpen ? qrs : []
   })()
-  const showPicker = filtered.length > 0 && (pickerOpen || /^\/[^\s]*$/.test(text))
+  const showPicker = pickerOpen || (filtered.length > 0 && /^\/[^\s]*$/.test(text))
 
   // Optimistic: the thread shows the bubble at once and the input is free for the next message while it goes out.
   const send = () => {
@@ -64,6 +65,11 @@ export function Composer({ contactId, contactName, windowOpen, onSubmit, onSendT
       {sheet && <TemplateSheet contactName={contactName} onClose={() => setSheet(false)} onSend={onSendTemplate} />}
       {showPicker && (
         <ul aria-label="Quick replies" className="mb-2 max-h-40 divide-y overflow-y-auto rounded-md border bg-background">
+          {filtered.length === 0 && (
+            <li role="status" className="px-3 py-2 text-sm text-muted-foreground">
+              {qrErr ? <>Quick replies could not be loaded. <button type="button" className="font-semibold text-accent underline" onClick={() => setQrErr(false)}>Retry</button>.</> : !qrs ? 'Loading quick replies…' : qrs.length ? 'No matching quick replies.' : <>No quick replies yet. <Link to="/settings/quick-replies" className="font-semibold text-accent underline">Add a quick reply</Link>.</>}
+            </li>
+          )}
           {filtered.map((r) => (
             <li key={r.id}>
               <button type="button" className="block min-h-[44px] w-full px-3 py-2 text-left hover:bg-muted" onClick={() => { setText(fillQuickReply(r.body, { name: contactName })); setPickerOpen(false) }}>
