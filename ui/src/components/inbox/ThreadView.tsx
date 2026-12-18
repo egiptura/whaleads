@@ -237,9 +237,10 @@ export function ThreadView({ contactId, onChanged }: { contactId: number; onChan
   let lastDay = ''
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="eg-thread flex min-h-0 flex-1 flex-col">
       <header className="flex min-h-14 items-center gap-2 border-b bg-surface px-2 py-2 lg:px-4">
         <Link to="/inbox" aria-label="Back to conversations" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-muted lg:hidden"><ArrowLeft aria-hidden className="h-5 w-5" /></Link>
+        <span aria-hidden className="eg-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-bold">{displayName(t.contact).trim().slice(0, 1).toUpperCase() || "#"}</span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-bold">{displayName(t.contact)}</h1>
           <p className="truncate text-xs text-muted-foreground">{showPhone(t.contact.phone ?? t.contact.wa_id)}{conv?.assigned_name ? ` · ${conv.assigned_name}` : ''}</p>
@@ -248,7 +249,7 @@ export function ThreadView({ contactId, onChanged }: { contactId: number; onChan
         {conv?.status === 'closed' && <Badge>Closed</Badge>}
       </header>
 
-      <div className="flex flex-wrap gap-2 border-b bg-surface px-3 py-2">
+      <div className="eg-thread-actions flex flex-wrap gap-2 border-b bg-surface px-3 py-1">
         {me && (mine
           ? <Button variant="secondary" disabled={busy} onClick={() => void patch({ assigned_to: null })}><UserMinus aria-hidden className="h-4 w-4" />Unassign</Button>
           : <Button variant="secondary" disabled={busy} onClick={() => void patch({ assigned_to: me.id })}><UserCheck aria-hidden className="h-4 w-4" />Assign to me</Button>)}
@@ -258,7 +259,7 @@ export function ThreadView({ contactId, onChanged }: { contactId: number; onChan
       </div>
       {actionErr && <p role="alert" className="border-b bg-surface px-4 py-2 text-sm text-danger">{actionErr}</p>}
 
-      <div ref={scroller} onScroll={(e) => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80 }} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-background px-3 py-4">
+      <div ref={scroller} onScroll={(e) => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80 }} className="eg-chat-wall min-h-0 flex-1 space-y-3 overflow-y-auto bg-background px-3 py-4 lg:px-6">
         {t.has_more && <div className="text-center"><Button variant="secondary" loading={busy} onClick={() => void loadOlder()}>Load earlier messages</Button></div>}
         {all.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No messages yet.</p>}
         {all.map((m) => {
@@ -274,7 +275,7 @@ export function ThreadView({ contactId, onChanged }: { contactId: number; onChan
         })}
       </div>
 
-      {windowOpen && <div role="status" className={`flex items-start gap-2 border-t px-4 py-3 text-sm ${windowOpen ? 'bg-surface text-muted-foreground' : 'bg-amber-500/10 text-foreground'}`}>
+      {windowOpen && <div role="status" className={`flex items-start gap-2 border-t px-4 py-1.5 text-xs ${windowOpen ? 'bg-surface text-muted-foreground' : 'bg-amber-500/10 text-foreground'}`}>
         {windowOpen ? <Clock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /> : <Lock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />}
         {windowOpen
           ? <span>Reply window open for {untilClose(closesAt!, now)}.</span>

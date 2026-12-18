@@ -35,3 +35,36 @@
 /* chart series (validated with the dataviz palette script, light and dark) */
 :root { --series-1: #2a78d6; --series-2: #eb6834; }
 [data-theme='dark'] { --series-1: #3987e5; --series-2: #d95926; }
+
+/* Egiptura Connect customization — preserves the original API and data model. */
+:root { --accent: 42 78% 38%; --accent-foreground: 0 0% 100%; }
+[data-theme='dark'] { --background: 216 47% 10%; --surface: 216 42% 14%; --muted: 215 32% 22%; --border: 215 27% 26%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; }
+.eg-sidebar, .eg-conversations { --surface: 216 48% 12%; --foreground: 40 25% 96%; --muted: 215 32% 22%; --muted-foreground: 215 20% 75%; --border: 215 28% 24%; --background: 216 45% 16%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; color: hsl(var(--foreground)); background: hsl(var(--surface)); }
+.eg-sidebar nav a[aria-current='page'], .eg-conversations a[aria-current='page'] { background: #b9934630; box-shadow: inset 3px 0 #d2b06a; }
+.eg-chat-wall { --surface: 0 0% 100%; --foreground: 216 35% 14%; --muted-foreground: 215 16% 36%; --border: 40 16% 83%; --background: 40 30% 93%; color: hsl(var(--foreground)); background-color: #f1ece2; background-image: radial-gradient(#b5a58b35 1px, transparent 1px); background-size: 22px 22px; }
+.eg-out { background: #dcefcf; color: #172a20; }
+.eg-in { background: #fff; color: #172536; }
+.eg-audio { width: min(270px, 58vw); }
+.eg-audio audio { min-width: 0; }
+.eg-composer textarea { border-radius: 18px; }
+.eg-composer button[aria-label='Send'] { border-radius: 50%; }
+@media(max-width: 480px) { .eg-composer button { width: 36px; min-height: 40px; } .eg-composer textarea { flex-basis: 100px; } }
+
+/* Egiptura Connect: refined chat layout */
+.eg-sidebar { background: linear-gradient(165deg,#10233a,#0b1729); }
+.eg-conversations { background:#14263c; }
+.eg-conversations [role=tab] { transition: background .15s; }
+.eg-avatar { background:#d7b46a; color:#14263c; box-shadow:0 0 0 2px #d7b46a33; }
+.eg-thread > header { box-shadow:0 2px 8px #14263c0a; }
+.eg-thread-actions button { min-height:36px; font-size:12px; }
+.eg-chat-wall { background-color:#f4efe6; background-size:24px 24px; }
+.eg-out { background:#e5edda; }
+.eg-in { border-color:#e6dfd2; }
+.eg-audio { width: min(280px, 56vw); max-width:100%; }
+.eg-audio audio { display:block; width:100%; min-height:48px; }
+.eg-composer { gap:6px; }
+.eg-composer textarea { border-radius:22px; padding-left:14px; }
+.eg-composer button[aria-label="Record voice message"], .eg-composer button[aria-label="Send"] { border-radius:50%; }
+.eg-voice-recorder:has(audio), .eg-voice-recorder:has([aria-label="Stop recording"]) { flex-basis:100%; justify-content:flex-end; padding:6px; border-radius:12px; background:hsl(var(--muted)); }
+.eg-conversations, .eg-chat-wall { scrollbar-width:thin; }
+@media(max-width:480px) { .eg-composer { gap:3px; } .eg-composer textarea { flex-basis:85px; } .eg-voice-recorder audio { width:min(200px,52vw); } }

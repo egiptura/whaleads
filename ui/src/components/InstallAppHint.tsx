@@ -23,7 +23,7 @@ export function InstallAppHint({ always = false }: { always?: boolean }) {
       {ios ? <Share aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> : <BellRing aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />}
       <p className="min-w-0 flex-1 text-sm">
         {ios
-          ? <>On iPhone, notifications work once WhaLeads is on your Home Screen. Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open it from there.</>
+          ? <>On iPhone, notifications work once Egiptura Connect is on your Home Screen. Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open it from there.</>
           : <>Get a notification on this device for every new lead and message. <Link to="/settings/profile" className="font-semibold underline">Turn on notifications</Link></>}
       </p>
       {!ios && canPrompt && <Button type="button" variant="secondary" className="min-h-[32px] shrink-0 px-3" onClick={() => void prompt()}>Install app</Button>}

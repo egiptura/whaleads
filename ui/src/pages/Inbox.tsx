@@ -105,19 +105,19 @@ export default function Inbox() {
 
   return (
     <div className="flex h-full min-h-0 bg-background">
-      <section aria-label="Conversations" className={cn('min-h-0 w-full flex-col border-r bg-surface lg:flex lg:w-[360px] lg:shrink-0', contactId ? 'hidden' : 'flex')}>
+      <section aria-label="Conversations" className={cn('eg-conversations min-h-0 w-full flex-col border-r bg-surface lg:flex lg:w-[320px] lg:shrink-0', contactId ? 'hidden' : 'flex')}>
         <div className="space-y-2 border-b p-3">
-          <h1 className="px-1 text-xl font-bold">Inbox</h1>
+          <h1 className="px-1 text-xl font-bold">Chats</h1>
           <label className="relative block">
             <span className="sr-only">Search conversations</span>
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or number" maxLength={80}
               className="min-h-[44px] w-full rounded-md border bg-background pl-9 pr-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
           </label>
-          <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label="Filter">
+          <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Filter">
             {FILTERS.map(([k, label]) => (
               <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                className={cn('min-h-[40px] shrink-0 rounded-full border px-4 text-sm font-semibold', filter === k ? 'border-accent bg-accent/15 text-accent' : 'text-muted-foreground hover:bg-muted')}>{label}</button>
+                className={cn('min-h-[36px] min-w-0 rounded-full border px-1 text-xs font-semibold', filter === k ? 'border-accent bg-accent/15 text-accent' : 'text-muted-foreground hover:bg-muted')}>{label}</button>
             ))}
           </div>
         </div>
