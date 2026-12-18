@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import { readWallpaper, wallpaperStyle } from '@/lib/chatWallpaper'
 import { useLiveEvents, useLiveOpen } from '@/lib/live'
 import { applyMessageStatus } from '@/lib/liveReduce'
 import { dayLabel, displayName, mergePoll, settleSend, showPhone, untilClose, type Msg, type Thread } from '@/lib/inbox'
@@ -28,6 +29,7 @@ export function ThreadSkeleton() {
 export function ThreadView({ contactId, onChanged }: { contactId: number; onChanged: () => void }) {
   const { state } = useAuth()
   const me = state.status === 'in' ? state.me.staff : null
+  const wallpaper = useMemo(() => me ? readWallpaper(me.id) : null, [me?.id])
   const { refresh: refreshUnread } = useUnread()
   const [t, setT] = useState<Thread | null>(null)
   const [older, setOlder] = useState<Msg[]>([])
@@ -259,7 +261,7 @@ export function ThreadView({ contactId, onChanged }: { contactId: number; onChan
       </div>
       {actionErr && <p role="alert" className="border-b bg-surface px-4 py-2 text-sm text-danger">{actionErr}</p>}
 
-      <div ref={scroller} onScroll={(e) => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80 }} className="eg-chat-wall min-h-0 flex-1 space-y-3 overflow-y-auto bg-background px-3 py-4 lg:px-6">
+      <div ref={scroller} onScroll={(e) => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80 }} style={wallpaperStyle(wallpaper)} className="eg-chat-wall min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-4 lg:px-6">
         {t.has_more && <div className="text-center"><Button variant="secondary" loading={busy} onClick={() => void loadOlder()}>Load earlier messages</Button></div>}
         {all.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No messages yet.</p>}
         {all.map((m) => {

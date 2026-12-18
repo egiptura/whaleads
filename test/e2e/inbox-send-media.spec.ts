@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { deflateSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
+import { Mp3Encoder } from '@breezystack/lamejs'
 import { encryptJson } from '../../src/crypto'
 import { envelope, sign } from '../helpers'
 
@@ -33,16 +34,26 @@ function png(): Buffer {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
 }
 
+// A real, short MP3 for the local media player; no customer recording.
+function mp3(): Buffer {
+  const encoder = new Mp3Encoder(1, 44100, 96)
+  const samples = new Int16Array(44100 * 3)
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.sin(i * 2 * Math.PI * 440 / 44100) * 1000
+  return Buffer.concat([Buffer.from(encoder.encodeBuffer(samples)), Buffer.from(encoder.flush())])
+}
+
 // Local stand-in for the WhaBuzz API: serves the inbound image and records outbound sends.
 const sent: any[] = []
 let mock: Server
 test.beforeAll(async () => {
   const img = png()
+  const voice = mp3()
   mock = createServer((req, res) => {
     const chunks: Buffer[] = []
     req.on('data', (c) => chunks.push(c))
     req.on('end', () => {
       const url = req.url ?? ''
+      if (req.method === 'GET' && url.startsWith('/v1/media/voice-fixture?')) { res.writeHead(200, { 'content-type': 'audio/mpeg' }); res.end(voice); return }
       if (req.method === 'GET' && url.startsWith('/v1/media/')) { res.writeHead(200, { 'content-type': 'image/png' }); res.end(img); return }
       if (req.method === 'POST' && url.startsWith('/v1/media')) { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ id: 'mock-up-1' })); return }
       if (req.method === 'POST' && url.startsWith('/v1/messages')) {
@@ -154,5 +165,57 @@ test('closed window disables free text and shows the banner', async ({ page }) =
   await page.getByRole('link', { name: /Old Contact/ }).click()
   await expect(page.getByRole('status')).toContainText('Reply window closed')
   await expect(page.getByLabel('Message', { exact: true })).toBeDisabled()
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('wallpaper persists locally, template empty state links to settings, and voice player plays real audio', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await signIn(page)
+  await connectWhaBuzz()
+  const f = JSON.parse(readFileSync(new URL('../fixtures/image.json', import.meta.url), 'utf8'))
+  const v = f.entry[0].changes[0].value
+  v.contacts = [{ profile: { name: 'Voice Example' }, wa_id: '15550009999' }]
+  v.messages = [{ from: '15550009999', id: 'wamid.E2E_AUDIO_1', timestamp: String(Math.floor(Date.now() / 1000)), type: 'audio', audio: { id: 'voice-fixture', mime_type: 'audio/mpeg' } }]
+  await postHook(page, JSON.stringify(envelope('message.inbound', f)))
+
+  await page.goto('/settings')
+  await page.getByRole('link', { name: /Chat Wallpaper/ }).click()
+  await page.getByLabel('Choose an image').setInputFiles({ name: 'wallpaper.png', mimeType: 'image/png', buffer: png() })
+  await expect(page.getByTestId('wallpaper-preview')).toHaveCSS('background-image', /data:image\/jpeg/)
+  await page.getByLabel('Image visibility').fill('40')
+  await page.getByRole('button', { name: 'Save wallpaper' }).click()
+  await expect(page.getByRole('status')).toContainText('Wallpaper saved')
+  await page.reload()
+  await expect(page.getByLabel('Image visibility')).toHaveValue('40')
+  await page.goto('/inbox')
+  await page.getByRole('link', { name: /Voice Example/ }).click()
+  await expect(page.locator('.eg-chat-wall')).toHaveCSS('background-image', /data:image\/jpeg/)
+  const audio = page.locator('.eg-audio audio')
+  await expect.poll(() => audio.evaluate((e: HTMLAudioElement) => e.duration)).toBeGreaterThan(2)
+  await page.getByRole('button', { name: 'Play voice message' }).click()
+  await expect(page.getByRole('button', { name: 'Pause voice message' })).toBeVisible()
+  await expect.poll(() => audio.evaluate((e: HTMLAudioElement) => e.currentTime)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Pause voice message' }).click()
+  await expect(page.getByRole('button', { name: 'Play voice message' })).toBeVisible()
+  await page.getByRole('slider', { name: 'Voice message position' }).fill('1.5')
+  await expect.poll(() => audio.evaluate((e: HTMLAudioElement) => e.currentTime)).toBeCloseTo(1.5, 1)
+  expect(await noOverflow(page)).toBe(true)
+
+  // Outgoing audio uses the existing media send path and the same compact player.
+  await page.locator('input[type=file]').setInputFiles({ name: 'voice.mp3', mimeType: 'audio/mpeg', buffer: mp3() })
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect.poll(() => sent.at(-1)).toMatchObject({ type: 'audio', audio: { id: 'mock-up-1' } })
+  await expect(page.getByRole('button', { name: 'Play voice message' })).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Template', exact: true }).click()
+  await expect(page.getByText('No approved templates')).toBeVisible()
+  await page.getByRole('link', { name: 'Manage templates' }).click()
+  await expect(page).toHaveURL(/settings\/templates$/)
+  await page.goto('/settings/chat-wallpaper')
+  await page.getByRole('button', { name: 'Reset to solid dark' }).click()
+  await page.goto('/inbox')
+  await page.getByRole('link', { name: /Voice Example/ }).click()
+  await expect(page.locator('.eg-chat-wall')).toHaveCSS('background-image', 'none')
+  await page.setViewportSize({ width: 1280, height: 800 })
   expect(await noOverflow(page)).toBe(true)
 })

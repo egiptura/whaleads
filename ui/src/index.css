@@ -36,33 +36,51 @@
 :root { --series-1: #2a78d6; --series-2: #eb6834; }
 [data-theme='dark'] { --series-1: #3987e5; --series-2: #d95926; }
 
-/* Egiptura Connect customization — preserves the original API and data model. */
+/* Egiptura Connect — consistent navy and champagne chat palette. */
 :root { --accent: 42 78% 38%; --accent-foreground: 0 0% 100%; }
-[data-theme='dark'] { --background: 216 47% 10%; --surface: 216 42% 14%; --muted: 215 32% 22%; --border: 215 27% 26%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; }
-.eg-sidebar, .eg-conversations { --surface: 216 48% 12%; --foreground: 40 25% 96%; --muted: 215 32% 22%; --muted-foreground: 215 20% 75%; --border: 215 28% 24%; --background: 216 45% 16%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; color: hsl(var(--foreground)); background: hsl(var(--surface)); }
-.eg-sidebar nav a[aria-current='page'], .eg-conversations a[aria-current='page'] { background: #b9934630; box-shadow: inset 3px 0 #d2b06a; }
-/* Conversation canvas stays dark in either app theme. Scope the palette to messages only. */
-.eg-chat-wall { --surface: 220 14% 17%; --foreground: 40 25% 96%; --muted: 220 12% 24%; --muted-foreground: 215 14% 76%; --border: 219 15% 27%; --background: 220 22% 6%; --accent: 43 72% 66%; --accent-foreground: 216 47% 10%; --danger: 0 86% 78%; color: hsl(var(--foreground)); background: #090c12; }
-.eg-out { --foreground: 218 42% 10%; --muted-foreground: 36 47% 19%; --background: 42 60% 80%; --accent: 216 71% 32%; --danger: 0 82% 28%; background: #d2b06a; color: hsl(var(--foreground)); }
-.eg-in { --background: 220 14% 22%; background: #252931; color: hsl(var(--foreground)); }
-.eg-audio { width: min(270px, 58vw); }
-.eg-audio audio { min-width: 0; }
-.eg-composer textarea { border-radius: 18px; }
-.eg-composer button[aria-label='Send'] { border-radius: 50%; }
-@media(max-width: 480px) { .eg-composer button { width: 36px; min-height: 40px; } .eg-composer textarea { flex-basis: 100px; } }
-
-/* Egiptura Connect: refined chat layout */
-.eg-sidebar { background: linear-gradient(165deg,#10233a,#0b1729); }
-.eg-conversations { background:#14263c; }
-.eg-conversations [role=tab] { transition: background .15s; }
-.eg-avatar { background:#d7b46a; color:#14263c; box-shadow:0 0 0 2px #d7b46a33; }
-.eg-thread > header { box-shadow:0 2px 8px #14263c0a; }
-.eg-thread-actions button { min-height:36px; font-size:12px; }
-.eg-audio { width: min(280px, 56vw); max-width:100%; }
-.eg-audio audio { display:block; width:100%; min-height:48px; }
-.eg-composer { gap:6px; }
-.eg-composer textarea { border-radius:22px; padding-left:14px; }
-.eg-composer button[aria-label="Record voice message"], .eg-composer button[aria-label="Send"] { border-radius:50%; }
-.eg-voice-recorder:has(audio), .eg-voice-recorder:has([aria-label="Stop recording"]) { flex-basis:100%; justify-content:flex-end; padding:6px; border-radius:12px; background:hsl(var(--muted)); }
-.eg-conversations, .eg-chat-wall { scrollbar-width:thin; }
-@media(max-width:480px) { .eg-composer { gap:3px; } .eg-composer textarea { flex-basis:85px; } .eg-voice-recorder audio { width:min(200px,52vw); } }
+[data-theme='dark'], .eg-sidebar, .eg-conversations, .eg-thread {
+  --background: 213 45% 9%;
+  --surface: 212 45% 12%;
+  --foreground: 216 20% 95%;
+  --muted: 213 40% 16%;
+  --muted-foreground: 215 24% 74%;
+  --border: 211 29% 23%;
+  --accent: 43 70% 61%;
+  --accent-foreground: 211 28% 13%;
+  --danger: 0 94% 82%;
+}
+.eg-sidebar, .eg-conversations, .eg-thread { color: hsl(var(--foreground)); background: hsl(var(--surface)); color-scheme: dark; }
+.eg-sidebar { background: #0d1927; }
+.eg-conversations { background: #111e2d; }
+.eg-sidebar nav a[aria-current='page'], .eg-conversations a[aria-current='page'] {
+  background: #e1b95716; box-shadow: inset 2px 0 #e1b957;
+}
+.eg-conversations [role=tab][aria-selected=true] { background: #e1b957; color: #18212b; }
+.eg-avatar { background: #d6bf8b; color: #18212b; }
+.eg-thread > header { box-shadow: 0 1px 0 #29394a; }
+.eg-thread-actions button { min-height: 34px; font-size: 12px; }
+.eg-chat-wall { color: #f0f2f5; background-color: #0c1520; scrollbar-width: thin; }
+.eg-out {
+  --foreground: 212 28% 13%; --muted-foreground: 41 30% 25%; --background: 42 48% 76%;
+  --accent: 213 66% 29%; --danger: 4 69% 36%;
+  background: #d6bf8b; color: hsl(var(--foreground));
+}
+.eg-in {
+  --foreground: 216 20% 95%; --muted-foreground: 215 24% 74%; --background: 212 24% 24%;
+  background: #26313e; border-color: #35434f; color: hsl(var(--foreground));
+}
+.eg-audio { width: min(250px, 64vw); max-width: 100%; }
+.eg-audio input[type=range] { accent-color: currentColor; }
+.eg-audio-button { background: #18212b; color: #f0f2f5; }
+.eg-in .eg-audio-button { background: #d6bf8b; color: #18212b; }
+.eg-composer { gap: 6px; }
+.eg-composer textarea { border-radius: 22px; padding-left: 14px; }
+.eg-composer button[aria-label="Record voice message"], .eg-composer button[aria-label="Send"] { border-radius: 50%; }
+.eg-voice-recorder:has(audio), .eg-voice-recorder:has([aria-label="Stop recording"]) { flex-basis: 100%; justify-content: flex-end; padding: 6px; border-radius: 12px; background: hsl(var(--muted)); }
+.eg-conversations { scrollbar-width: thin; }
+@media(max-width:480px) {
+  .eg-composer { gap: 3px; }
+  .eg-composer button { width: 36px; min-height: 40px; }
+  .eg-composer textarea { flex-basis: 85px; }
+  .eg-voice-recorder audio { width: min(200px,52vw); }
+}

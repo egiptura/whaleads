@@ -1,5 +1,6 @@
 import { AlertTriangle, Check, CheckCheck, Clock, FileText, ImageOff, Mic } from 'lucide-react'
 import { useState } from 'react'
+import { CompactAudio } from './CompactAudio'
 import { cn } from '@/lib/utils'
 import { clock, type Msg } from '@/lib/inbox'
 
@@ -37,7 +38,7 @@ function Media({ m }: { m: Msg }) {
       </a>
     )
   }
-  if (kind === 'audio') return <div className="eg-audio mb-1"><span className="flex items-center gap-2 text-xs font-semibold"><Mic aria-hidden className="h-4 w-4" />Voice message</span><audio controls preload="metadata" src={url} className="mt-1 h-12 w-full" onError={() => setBroken(true)} /></div>
+  if (kind === 'audio') return <div className="eg-audio mb-1"><span className="flex items-center gap-2 text-xs font-semibold"><Mic aria-hidden className="h-4 w-4" />Voice message</span><CompactAudio key={url} src={url} onError={() => setBroken(true)} /></div>
   if (kind === 'video') return <video controls preload="metadata" src={`${url}#t=0.1`} className="mb-1 max-h-72 w-full rounded-lg bg-black" onError={() => setBroken(true)} />
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="mb-1 flex min-h-[44px] items-center gap-2 rounded-lg bg-background/60 px-3 py-2 text-xs font-semibold hover:bg-background">
@@ -53,7 +54,7 @@ export function MessageBubble({ m, onRetry }: { m: Msg; onRetry?: () => void }) 
   const isText = !m.type || m.type === 'text'
   return (
     <div className={cn('flex', out ? 'justify-end' : 'justify-start')}>
-      <div className={cn('min-w-0 max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[75%]', out ? 'eg-out rounded-br-sm bg-accent/15' : 'eg-in rounded-bl-sm border bg-surface')}>
+      <div className={cn('min-w-0 max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-sm sm:max-w-[75%]', out ? 'eg-out rounded-br-md bg-accent/15' : 'eg-in rounded-bl-md border bg-surface')}>
         {m.type === 'template' && <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Template</p>}
         {!isText && (m.type !== 'template' || m.media) && <Media m={m} />}
         {m.body && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{isText ? m.body : m.body.replace(/^\[[a-z]+\]\s*/i, '')}</p>}

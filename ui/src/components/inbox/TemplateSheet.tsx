@@ -1,5 +1,6 @@
 import { ArrowLeft, FileText, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ErrorState } from '@/components/ErrorState'
 import { WaCard } from '@/components/templates/WaCard'
 import { Badge } from '@/components/ui/badge'
@@ -40,7 +41,8 @@ export function TemplateSheet({ contactName, onClose, onSend }: { contactName: s
             <div className="flex flex-col items-center rounded-lg border border-dashed bg-surface px-6 py-10 text-center">
               <FileText aria-hidden className="mb-3 h-6 w-6 text-muted-foreground" />
               <h3 className="text-base font-semibold">No approved templates</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Create one in Settings, Templates. It can be sent once Meta approves it.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Use approved WhatsApp templates to contact customers, including after the 24-hour reply window closes.</p>
+              <Link to="/settings/templates" onClick={onClose} className="mt-4 inline-flex min-h-[40px] items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Manage templates</Link>
             </div>
           ) : (
             <>
