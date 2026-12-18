@@ -34,7 +34,8 @@ export const HTTP_MAX_BYTES = 256 * 1024
 const DEFAULT_MAX_REDIRECTS = 3
 
 const BLOCKED_HOSTNAMES = new Set([
-  'localhost', 'localhost.localdomain', 'metadata', 'metadata.google.internal', 'metadata.goog',
+  // Some URL parsers accept this invalid/ambiguous ACE spelling; block it consistently.
+  'localhost', 'xn--localhost', 'localhost.localdomain', 'metadata', 'metadata.google.internal', 'metadata.goog',
   'instance-data', 'instance-data.ec2.internal',
 ])
 
