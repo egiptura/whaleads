@@ -41,9 +41,10 @@
 [data-theme='dark'] { --background: 216 47% 10%; --surface: 216 42% 14%; --muted: 215 32% 22%; --border: 215 27% 26%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; }
 .eg-sidebar, .eg-conversations { --surface: 216 48% 12%; --foreground: 40 25% 96%; --muted: 215 32% 22%; --muted-foreground: 215 20% 75%; --border: 215 28% 24%; --background: 216 45% 16%; --accent: 43 72% 61%; --accent-foreground: 216 47% 10%; color: hsl(var(--foreground)); background: hsl(var(--surface)); }
 .eg-sidebar nav a[aria-current='page'], .eg-conversations a[aria-current='page'] { background: #b9934630; box-shadow: inset 3px 0 #d2b06a; }
-.eg-chat-wall { --surface: 0 0% 100%; --foreground: 216 35% 14%; --muted-foreground: 215 16% 36%; --border: 40 16% 83%; --background: 40 30% 93%; color: hsl(var(--foreground)); background-color: #f1ece2; background-image: radial-gradient(#b5a58b35 1px, transparent 1px); background-size: 22px 22px; }
-.eg-out { background: #dcefcf; color: #172a20; }
-.eg-in { background: #fff; color: #172536; }
+/* Conversation canvas stays dark in either app theme. Scope the palette to messages only. */
+.eg-chat-wall { --surface: 220 14% 17%; --foreground: 40 25% 96%; --muted: 220 12% 24%; --muted-foreground: 215 14% 76%; --border: 219 15% 27%; --background: 220 22% 6%; --accent: 43 72% 66%; --accent-foreground: 216 47% 10%; --danger: 0 86% 78%; color: hsl(var(--foreground)); background: #090c12; }
+.eg-out { --foreground: 218 42% 10%; --muted-foreground: 36 47% 19%; --background: 42 60% 80%; --accent: 216 71% 32%; --danger: 0 82% 28%; background: #d2b06a; color: hsl(var(--foreground)); }
+.eg-in { --background: 220 14% 22%; background: #252931; color: hsl(var(--foreground)); }
 .eg-audio { width: min(270px, 58vw); }
 .eg-audio audio { min-width: 0; }
 .eg-composer textarea { border-radius: 18px; }
@@ -57,9 +58,6 @@
 .eg-avatar { background:#d7b46a; color:#14263c; box-shadow:0 0 0 2px #d7b46a33; }
 .eg-thread > header { box-shadow:0 2px 8px #14263c0a; }
 .eg-thread-actions button { min-height:36px; font-size:12px; }
-.eg-chat-wall { background-color:#f4efe6; background-size:24px 24px; }
-.eg-out { background:#e5edda; }
-.eg-in { border-color:#e6dfd2; }
 .eg-audio { width: min(280px, 56vw); max-width:100%; }
 .eg-audio audio { display:block; width:100%; min-height:48px; }
 .eg-composer { gap:6px; }
