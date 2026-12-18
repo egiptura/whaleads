@@ -203,8 +203,11 @@ test('wallpaper persists locally, template empty state links to settings, and vo
 
   // Outgoing audio uses the existing media send path and the same compact player.
   await page.locator('input[type=file]').setInputFiles({ name: 'voice.mp3', mimeType: 'audio/mpeg', buffer: mp3() })
+  const sentResponse = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/inbox\/\d+\/send-media$/.test(r.url()))
   await page.getByRole('button', { name: 'Send', exact: true }).click()
-  await expect.poll(() => sent.at(-1)).toMatchObject({ type: 'audio', audio: { id: 'mock-up-1' } })
+  const response = await sentResponse
+  expect(response.status(), await response.text()).toBe(200)
+  await expect.poll(() => sent.find((m) => m.type === 'audio' && m.to === '15550009999')).toMatchObject({ type: 'audio', audio: { id: 'mock-up-1' } })
   await expect(page.getByRole('button', { name: 'Play voice message' })).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Template', exact: true }).click()
@@ -218,4 +221,5 @@ test('wallpaper persists locally, template empty state links to settings, and vo
   await expect(page.locator('.eg-chat-wall')).toHaveCSS('background-image', 'none')
   await page.setViewportSize({ width: 1280, height: 800 })
   expect(await noOverflow(page)).toBe(true)
+  await page.screenshot({ path: 'docs/screenshots/refined-chat-desktop.png' })
 })
