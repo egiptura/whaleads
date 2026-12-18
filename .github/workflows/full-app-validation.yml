@@ -1,0 +1,42 @@
+name: Full app browser validation
+on:
+  push:
+    branches: [validation/full-app]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [chat, crm, operations, live]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - if: matrix.suite == 'chat'
+        run: npm audit --audit-level=low && npm run typecheck && npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: mv test/e2e/setup-login.spec.ts test/e2e/00-setup-login.spec.ts
+      - name: Run browser scenarios on fresh local D1
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            chat) specs="inbox-send-media inbox templates" ;;
+            crm) specs="crm-leads reports-export broadcasts" ;;
+            operations) specs="automation-run flow-editor whabuzz-connect" ;;
+            live) specs="push zlive zws" ;;
+          esac
+          result=0
+          for spec in $specs; do
+            echo "::group::$spec"
+            npm run test:e2e -- --project=app "test/e2e/$spec.spec.ts" || result=1
+            echo "::endgroup::"
+          done
+          exit "$result"
