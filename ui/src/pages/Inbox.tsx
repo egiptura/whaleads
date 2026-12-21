@@ -1,6 +1,6 @@
-import { Inbox as InboxIcon, MessageSquare, Search } from 'lucide-react'
+import { Inbox as InboxIcon, MessageSquare, Search, Plus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ConnectButton } from '@/components/ConnectButton'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -31,6 +31,14 @@ function ListSkeleton() {
 
 export default function Inbox() {
   const { contactId } = useParams()
+  const navigate = useNavigate()
+  const [newChat, setNewChat] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [name, setName] = useState('')
+  const [consentSource, setConsentSource] = useState('')
+  const [optIn, setOptIn] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
   const { connected, isAdmin } = useConnection()
   const { set: setUnread, unread } = useUnread()
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all')
@@ -107,7 +115,37 @@ export default function Inbox() {
     <div className="flex h-full min-h-0 bg-background">
       <section aria-label="Conversations" className={cn('eg-conversations min-h-0 w-full flex-col border-r bg-surface lg:flex lg:w-[288px] lg:shrink-0', contactId ? 'hidden' : 'flex')}>
         <div className="space-y-2 border-b p-3">
-          <h1 className="px-1 text-lg font-bold">Chats</h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="px-1 text-lg font-bold">Chats</h1>
+            <Button variant="secondary" disabled={!connected || starting} onClick={() => { setNewChat(!newChat); setStartError(null) }} aria-expanded={newChat}><Plus className="mr-1 h-4 w-4" aria-hidden />New chat</Button>
+          </div>
+          {newChat && <form className="space-y-2 rounded-md border p-2" onSubmit={async (e) => {
+            e.preventDefault()
+            if (starting || !optIn) return
+            setStarting(true); setStartError(null)
+            try {
+              const r = await api<{ contact_id: number }>('/api/inbox/new', { method: 'POST', body: { phone, name, opt_in: optIn, consent_source: consentSource } })
+              setNewChat(false); setPhone(''); setName(''); setConsentSource(''); setOptIn(false)
+              setFilter('all'); setQ(''); refreshQuiet(); navigate('/inbox/' + r.contact_id)
+            } catch (e) { setStartError((e as Error).message) } finally { setStarting(false) }
+          }}>
+            <label className="block text-xs">International phone number
+              <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+52 55 ..." maxLength={26} className="mt-1 min-h-[40px] w-full rounded-md border bg-background px-2 text-sm" />
+            </label>
+            <label className="block text-xs">Name (optional)
+              <input value={name} onChange={e => setName(e.target.value)} maxLength={120} className="mt-1 min-h-[40px] w-full rounded-md border bg-background px-2 text-sm" />
+            </label>
+            <label className="block text-xs">Consent source or reference
+              <input required value={consentSource} onChange={e => setConsentSource(e.target.value)} maxLength={300} placeholder="Booking request, form, date..." className="mt-1 min-h-[40px] w-full rounded-md border bg-background px-2 text-sm" />
+            </label>
+            <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} required />The customer agreed to receive WhatsApp messages from us.</label>
+            <p className="text-xs text-muted-foreground">Opening a chat sends nothing. Outside the 24-hour window, use an approved template.</p>
+            {startError && <p role="alert" className="text-xs text-danger">{startError}</p>}
+            <div className="flex gap-2">
+              <Button type="submit" loading={starting} disabled={!optIn || !phone.trim() || !consentSource.trim()}>Open chat</Button>
+              <Button type="button" variant="secondary" disabled={starting} onClick={() => setNewChat(false)}>Cancel</Button>
+            </div>
+          </form>}
           <label className="relative block">
             <span className="sr-only">Search conversations</span>
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
