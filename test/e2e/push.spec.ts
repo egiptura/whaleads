@@ -83,8 +83,11 @@ test('logout releases this device; signing in claims it for the signed-in person
   // A fresh browser (its own session) whose push manager reports a subscription, as a phone that already enabled push would.
   const ctx = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 800 } })
   await ctx.grantPermissions(['notifications'])
-  await ctx.addInitScript(({ endpoint, keys }) => {
-    const sub = { endpoint, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => true }
+  const { public_key: vapidKey } = await (await page.request.get('/api/push/vapid')).json()
+  expect(vapidKey).toBeTruthy()
+  await ctx.addInitScript(({ endpoint, keys, vapidKey }) => {
+    const bytes = Uint8Array.from(atob(vapidKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - vapidKey.length % 4) % 4)), c => c.charCodeAt(0))
+    const sub = { endpoint, options: { applicationServerKey: bytes.buffer }, toJSON: () => ({ endpoint, keys }), unsubscribe: async () => true }
     // Model an existing subscription even on headless browsers without a real push service.
     if (!('PushManager' in window)) Object.defineProperty(window, 'PushManager', { value: class {} })
     if (!('pushManager' in ServiceWorkerRegistration.prototype)) {
@@ -93,7 +96,7 @@ test('logout releases this device; signing in claims it for the signed-in person
       PushManager.prototype.getSubscription = async () => sub as unknown as PushSubscription
     }
     Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' })
-  }, { endpoint, keys })
+  }, { endpoint, keys, vapidKey })
   // Query only the disposable local database, rather than sending repeated tests and hitting the 5/min rate limit.
   const mine = () => {
     const result = JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', '.e2e-state', '--json', '--command',

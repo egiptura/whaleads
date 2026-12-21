@@ -21,6 +21,14 @@ function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
   return out
 }
 
+function matchesKey(sub: PushSubscription, publicKey: string): boolean {
+  const actual = sub.options?.applicationServerKey
+  if (!actual) return false
+  const a = new Uint8Array(actual)
+  const b = keyBytes(publicKey)
+  return a.length === b.length && a.every((v, i) => v === b[i])
+}
+
 async function registration(): Promise<ServiceWorkerRegistration> {
   const existing = await navigator.serviceWorker.getRegistration('/')
   if (!existing) await navigator.serviceWorker.register('/sw.js')
@@ -32,7 +40,11 @@ async function read(): Promise<PushState> {
   if (Notification.permission === 'denied') return { kind: 'denied' }
   try {
     const sub = await (await registration()).pushManager.getSubscription()
-    return sub && Notification.permission === 'granted' ? { kind: 'on', endpoint: sub.endpoint } : { kind: 'off' }
+    if (!sub || Notification.permission !== 'granted') return { kind: 'off' }
+    const { public_key } = await api<{ public_key: string | null }>('/api/push/vapid')
+    if (!public_key || !matchesKey(sub, public_key)) return { kind: 'off' }
+    await api('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
+    return { kind: 'on', endpoint: sub.endpoint }
   } catch { return { kind: 'off' } }
 }
 
@@ -62,7 +74,13 @@ export async function releaseThisDevice(): Promise<void> {
 export async function claimThisDevice(): Promise<void> {
   try {
     const sub = await currentSub()
-    if (sub) await api('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
+    if (!sub) return
+    const { public_key } = await api<{ public_key: string | null }>('/api/push/vapid')
+    if (!public_key || !matchesKey(sub, public_key)) {
+      await api('/api/push/subscribe', { method: 'DELETE', body: { endpoint: sub.endpoint } })
+      return
+    }
+    await api('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
   } catch { /* the card still lets them turn it on by hand */ }
 }
 
@@ -79,6 +97,11 @@ export function usePush() {
     if (!public_key) throw new Error('Push is not set up on this server yet.')
     const reg = await registration()
     let sub = await reg.pushManager.getSubscription()
+    if (sub && !matchesKey(sub, public_key)) {
+      await api('/api/push/subscribe', { method: 'DELETE', body: { endpoint: sub.endpoint } })
+      await sub.unsubscribe()
+      sub = null
+    }
     if (!sub) {
       try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(public_key) }) }
       catch { throw new Error('This browser could not subscribe to push. Check your connection and try again.') }
