@@ -63,7 +63,7 @@ if (cfg.placement && (cfg.placement.region || cfg.placement.host || cfg.placemen
 const d1 = cfg.d1_databases ?? []
 if (!(d1.length === 1 && d1[0].binding === 'DB' && d1[0].database_name === 'whaleads-db')) fail('wrangler.jsonc', 'd1_databases must be exactly [{binding:"DB", database_name:"whaleads-db"}] with no database_id')
 const r2 = cfg.r2_buckets ?? []
-if (!(r2.length === 1 && r2[0].binding === 'MEDIA' && r2[0].bucket_name === 'whaleads-media')) fail('wrangler.jsonc', 'r2_buckets must be exactly [{binding:"MEDIA", bucket_name:"whaleads-media"}]')
+if (!(r2.length === 1 && r2[0].binding === 'MEDIA' && ['whaleads-media', 'egiptura-connect-media'].includes(r2[0].bucket_name))) fail('wrangler.jsonc', 'r2_buckets must be exactly [{binding:"MEDIA", bucket_name:"whaleads-media" or "egiptura-connect-media"}]')
 const dos = cfg.durable_objects?.bindings ?? []
 if (!dos.some((b) => b.name === 'LIVE' && b.class_name === 'LiveHub')) fail('wrangler.jsonc', 'durable_objects must bind LIVE -> LiveHub')
 if (!(cfg.migrations ?? []).some((m) => (m.new_sqlite_classes ?? []).includes('LiveHub'))) fail('wrangler.jsonc', 'migrations must create LiveHub as a SQLite class')
