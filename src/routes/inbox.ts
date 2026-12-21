@@ -14,6 +14,7 @@ import {
 } from '../media'
 import { readJson } from './auth'
 import { actorId } from './settings'
+import { toWaDigits } from '../phone'
 
 const FILTERS = ['all', 'unread', 'mine', 'open', 'closed'] as const
 type Filter = (typeof FILTERS)[number]
@@ -306,8 +307,36 @@ async function quickReplies(req: Request, env: Env, actor: Actor | null, path: s
   return null
 }
 
+/** Start a staff-initiated thread without sending a message or opening the 24h window. */
+async function startChat(req: Request, env: Env, ctx: ExecutionContext, actor: Actor | null): Promise<Response> {
+  if (actor?.kind !== 'staff') return json({ ok: false, error: 'Staff session required' }, 403)
+  const b = await readJson(req)
+  if (!b || typeof b.phone !== 'string' || !/^\\+[0-9 ()-]{7,25}$/.test(b.phone.trim())) return json({ ok: false, error: 'Enter an international phone number starting with +', field: 'phone' }, 400)
+  const phone = toWaDigits(b.phone)
+  if (!phone) return json({ ok: false, error: 'Invalid international number', field: 'phone' }, 400)
+  const name = typeof b.name === 'string' ? b.name.trim() : ''
+  if (name.length > 120) return json({ ok: false, error: 'Name is too long', field: 'name' }, 400)
+  const consent = typeof b.consent_source === 'string' ? b.consent_source.trim() : ''
+  if (b.opt_in !== true || !consent || consent.length > 300) return json({ ok: false, error: 'Confirm WhatsApp consent and record its source', field: 'opt_in' }, 400)
+  const find = () => env.DB.prepare(`SELECT id, opted_out_at FROM contacts WHERE wa_id=?1 OR (wa_id IS NULL AND phone=?1) ORDER BY CASE WHEN wa_id=?1 THEN 0 ELSE 1 END, id LIMIT 1`).bind(phone).first<{ id: number; opted_out_at: number | null }>()
+  let contact = await find()
+  if (!contact) {
+    await env.DB.prepare(`INSERT INTO contacts (wa_id,phone,name,source) VALUES (?1,?1,?2,'manual') ON CONFLICT(wa_id) DO NOTHING`).bind(phone, name || null).run()
+    contact = await find()
+  }
+  if (!contact) return json({ ok: false, error: 'Unable to create contact' }, 409)
+  if (contact.opted_out_at !== null) return json({ ok: false, error: 'Contact has opted out; no conversation started' }, 409)
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO conversations (contact_id,last_message_at) VALUES (?,unixepoch()) ON CONFLICT(contact_id) DO NOTHING`).bind(contact.id),
+    env.DB.prepare(`INSERT INTO activity (contact_id,actor,kind,data) VALUES (?,?,?,?)`).bind(contact.id, actorLabel(actor), 'whatsapp_opt_in', JSON.stringify({ source: consent, channel: 'whatsapp' })),
+  ])
+  publishConversation(env, ctx, contact.id)
+  return json({ ok: true, contact_id: contact.id })
+}
+
 /** Returns null when the path is not an inbox route. */
 export async function handleInbox(req: Request, env: Env, ctx: ExecutionContext, path: string, actor: Actor | null, url: URL): Promise<Response | null> {
+  if (path === '/api/inbox/new' && req.method === 'POST') return startChat(req, env, ctx, actor)
   if (path === '/api/inbox' && req.method === 'GET') return list(env, actor, url)
   let sb = path.match(/^\/api\/inbox\/(\d+)\/(send|send-media)$/)
   if (sb && req.method === 'POST') return sb[2] === 'send' ? sendText(req, env, Number(sb[1]), ctx) : sendMediaRoute(req, env, Number(sb[1]), ctx)
