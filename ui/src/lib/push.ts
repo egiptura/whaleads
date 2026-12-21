@@ -22,7 +22,7 @@ function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
 }
 
 function matchesKey(sub: PushSubscription, publicKey: string): boolean {
-  const actual = sub.options.applicationServerKey
+  const actual = sub.options?.applicationServerKey
   if (!actual) return false
   const a = new Uint8Array(actual)
   const b = keyBytes(publicKey)
@@ -74,7 +74,13 @@ export async function releaseThisDevice(): Promise<void> {
 export async function claimThisDevice(): Promise<void> {
   try {
     const sub = await currentSub()
-    if (sub) await api('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
+    if (!sub) return
+    const { public_key } = await api<{ public_key: string | null }>('/api/push/vapid')
+    if (!public_key || !matchesKey(sub, public_key)) {
+      await api('/api/push/subscribe', { method: 'DELETE', body: { endpoint: sub.endpoint } })
+      return
+    }
+    await api('/api/push/subscribe', { method: 'POST', body: sub.toJSON() })
   } catch { /* the card still lets them turn it on by hand */ }
 }
 
